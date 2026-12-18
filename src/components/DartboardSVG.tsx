@@ -21,8 +21,8 @@ const R_INNER_SINGLE_OUTER = 104;
 const R_TRIPLE_OUTER = 128;
 const R_OUTER_SINGLE_OUTER = 178;
 const R_DOUBLE_OUTER = 202;
-const R_BOARD_OUTER = 242;
-const R_NUMBER_LABEL = 222;
+const R_BOARD_OUTER = 246;
+const R_NUMBER_LABEL = 224;
 
 function polarToCartesian(cx: number, cy: number, radius: number, angleDeg: number) {
   const rad = (angleDeg * Math.PI) / 180;
@@ -72,7 +72,7 @@ export function DartboardSVG({
   };
 
   return (
-    <section className="input-card" aria-label="Interaktive Dartscheibe">
+    <section className="input-card board-card" aria-label="Interaktive Dartscheibe">
       <div className="board-wrapper">
         <svg
           id="interactive-dartboard"

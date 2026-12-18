@@ -192,6 +192,8 @@ export function App() {
     [match.visitLog]
   );
 
+  const isBoardMode = match.status !== 'setup' && prefs.inputMode === 'board';
+
   return (
     <div className="app-shell">
       <header className="top-bar">
@@ -281,7 +283,7 @@ export function App() {
         </nav>
       </header>
 
-      <main className="main-content">
+      <main className={`main-content ${isBoardMode ? 'board-focus' : ''}`}>
         {match.status === 'setup' ? (
           <SetupScreen
             initialPlayers={prefs.lastPlayerNames}
@@ -294,7 +296,7 @@ export function App() {
             onStartMatch={handleStartMatch}
           />
         ) : (
-          <div className="game-layout">
+          <div className={`game-layout ${isBoardMode ? 'board-focus' : ''}`}>
             <h1 style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', margin: 0 }}>
               JDartApp Spielstand – {modeSummary}
             </h1>
@@ -308,7 +310,17 @@ export function App() {
                 showLiveStats={prefs.showLiveStats}
               />
 
-              {recentVisits.length > 0 && (
+              {isBoardMode && activePlayer && (
+                <CheckoutPanel
+                  activePlayer={activePlayer}
+                  currentVisitDarts={match.currentVisitDarts}
+                  checkoutRoutes={checkoutRoutes}
+                  config={match.config}
+                  lastEvent={match.lastEvent}
+                />
+              )}
+
+              {!isBoardMode && recentVisits.length > 0 && (
                 <section className="panel-card desktop-visit-log" aria-label="Letzte Aufnahmen">
                   <div className="section-header">
                     <h2 className="section-title">Letzte Aufnahmen</h2>
@@ -346,7 +358,7 @@ export function App() {
             </div>
 
             <div className="game-right">
-              {activePlayer && (
+              {!isBoardMode && activePlayer && (
                 <CheckoutPanel
                   activePlayer={activePlayer}
                   currentVisitDarts={match.currentVisitDarts}
