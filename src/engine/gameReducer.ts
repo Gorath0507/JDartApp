@@ -101,6 +101,7 @@ export type MatchAction =
       type: 'THROW_DART';
       segment: number;
       multiplier: Multiplier;
+      boardPos?: { x: number; y: number };
     }
   | { type: 'UNDO' }
   | { type: 'START_NEXT_LEG' }
@@ -241,6 +242,9 @@ export function matchReducer(state: MatchState, action: MatchAction): MatchState
       const player = players[playerIdx];
 
       const dart = createDartThrow(action.segment, action.multiplier);
+      if (action.boardPos) {
+        dart.boardPos = action.boardPos;
+      }
       const isCheckoutAttempt =
         player.hasDoubledIn && isOneDartFinishScore(player.score, state.config.outMode);
 

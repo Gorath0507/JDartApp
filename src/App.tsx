@@ -41,6 +41,9 @@ export function App() {
   const [match, dispatch] = useReducer(matchReducer, undefined, initMatchState);
   const [multiplier, setMultiplier] = useState<Multiplier>(1);
   const [statsOpen, setStatsOpen] = useState(false);
+  const [clearedVisitId, setClearedVisitId] = useState<number | null>(
+    () => match.visitLog[match.visitLog.length - 1]?.id ?? null
+  );
 
   const lastPlayedEventId = useRef<number>(match.lastEvent?.id ?? 0);
 
@@ -61,6 +64,43 @@ export function App() {
     lastPlayedEventId.current = match.lastEvent.id;
     playMatchEventFeedback(match.lastEvent, prefs.soundEnabled, prefs.voiceEnabled);
   }, [match.lastEvent, prefs.soundEnabled, prefs.voiceEnabled]);
+
+  const lastVisit = match.visitLog[match.visitLog.length - 1] ?? null;
+  const shouldShowCompletedVisit =
+    match.status === 'playing' &&
+    match.currentVisitDarts.length === 0 &&
+    lastVisit !== null &&
+    lastVisit.legNumber === match.currentLegNumber &&
+    clearedVisitId !== lastVisit.id;
+
+  // Keep the 3rd dart (or bust dart) sticking in the board briefly before pulling darts for next player
+  useEffect(() => {
+    if (!shouldShowCompletedVisit || !lastVisit) return;
+    const visitIdToClear = lastVisit.id;
+    const timer = window.setTimeout(() => {
+      setClearedVisitId(visitIdToClear);
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [shouldShowCompletedVisit, lastVisit]);
+
+  const boardDarts = useMemo(() => {
+    if (match.status === 'leg_finished' || match.status === 'match_finished') {
+      return match.winningDarts;
+    }
+    if (match.currentVisitDarts.length > 0) {
+      return match.currentVisitDarts;
+    }
+    if (shouldShowCompletedVisit && lastVisit) {
+      return lastVisit.darts;
+    }
+    return [];
+  }, [
+    match.status,
+    match.winningDarts,
+    match.currentVisitDarts,
+    shouldShowCompletedVisit,
+    lastVisit,
+  ]);
 
   const activePlayer = match.players[match.currentPlayerIndex] ?? null;
   const dartsLeft = Math.max(0, 3 - match.currentVisitDarts.length);
@@ -110,13 +150,17 @@ export function App() {
     });
     setMultiplier(1);
     setStatsOpen(false);
+    setClearedVisitId(null);
     lastPlayedEventId.current = 0;
     dispatch({ type: 'START_MATCH', playerNames, config });
   }, []);
 
-  const handleThrow = useCallback((segment: number, mult: Multiplier) => {
-    dispatch({ type: 'THROW_DART', segment, multiplier: mult });
-  }, []);
+  const handleThrow = useCallback(
+    (segment: number, mult: Multiplier, boardPos?: { x: number; y: number }) => {
+      dispatch({ type: 'THROW_DART', segment, multiplier: mult, boardPos });
+    },
+    []
+  );
 
   const handleUndo = useCallback(() => {
     setMultiplier(1);
@@ -126,6 +170,7 @@ export function App() {
   const handleRematch = useCallback(() => {
     const names = match.players.map((p) => p.name);
     setMultiplier(1);
+    setClearedVisitId(null);
     lastPlayedEventId.current = 0;
     dispatch({ type: 'START_MATCH', playerNames: names, config: match.config });
   }, [match.config, match.players]);
@@ -135,6 +180,7 @@ export function App() {
     clearSavedMatch();
     setStatsOpen(false);
     setMultiplier(1);
+    setClearedVisitId(null);
     dispatch({ type: 'RESET_TO_SETUP' });
   }, []);
 
@@ -384,6 +430,7 @@ export function App() {
                   onUndo={handleUndo}
                   canUndo={match.history.length > 0}
                   recommendedTarget={recommendedTarget}
+                  thrownDarts={boardDarts}
                   disabled={match.status !== 'playing'}
                 />
               )}

@@ -17,6 +17,7 @@ export interface DartThrow extends DartTarget {
   wasDoubleInUnlock?: boolean;
   wasBust?: boolean;
   wasCheckoutAttempt?: boolean;
+  boardPos?: { x: number; y: number };
 }
 
 export interface CheckoutRoute {
