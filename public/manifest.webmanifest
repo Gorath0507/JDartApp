@@ -1,0 +1,17 @@
+{
+  "name": "JDartApp – Dart-Zähler",
+  "short_name": "JDartApp",
+  "description": "Dart-Zähler für 301 & 501 mit Double In/Out, Zufalls-Startspieler und Finish-Kombinationen",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111513",
+  "theme_color": "#111513",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
