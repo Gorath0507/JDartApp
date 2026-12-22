@@ -12,6 +12,7 @@ import {
 import { CheckoutPanel } from './components/CheckoutPanel';
 import { DartboardSVG } from './components/DartboardSVG';
 import { KeypadInput } from './components/KeypadInput';
+import { LegalModal, type LegalTab } from './components/LegalModal';
 import { LegSummaryModal } from './components/LegSummaryModal';
 import { RandomStartBanner } from './components/RandomStartBanner';
 import { Scoreboard } from './components/Scoreboard';
@@ -41,6 +42,7 @@ export function App() {
   const [match, dispatch] = useReducer(matchReducer, undefined, initMatchState);
   const [multiplier, setMultiplier] = useState<Multiplier>(1);
   const [statsOpen, setStatsOpen] = useState(false);
+  const [legalTab, setLegalTab] = useState<LegalTab | null>(null);
   const [clearedVisitId, setClearedVisitId] = useState<number | null>(
     () => match.visitLog[match.visitLog.length - 1]?.id ?? null
   );
@@ -186,7 +188,9 @@ export function App() {
 
   // Keyboard shortcuts while playing (desktop convenience)
   useEffect(() => {
-    if (match.status !== 'playing' || match.showStarterReveal || statsOpen) return;
+    if (match.status !== 'playing' || match.showStarterReveal || statsOpen || legalTab !== null) {
+      return;
+    }
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
@@ -217,7 +221,7 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [match.status, match.showStarterReveal, statsOpen, handleUndo, handleThrow]);
+  }, [match.status, match.showStarterReveal, statsOpen, legalTab, handleUndo, handleThrow]);
 
   const modeSummary = useMemo(() => {
     if (match.status === 'setup') return '301 & 501 • Finish-Rechner';
@@ -439,6 +443,29 @@ export function App() {
         )}
       </main>
 
+      <footer className="app-footer" aria-label="Rechtliche Hinweise">
+        <span className="footer-note">JDartApp • Rein lokal im Browser</span>
+        <div className="footer-links">
+          <button
+            type="button"
+            id="btn-open-impressum"
+            className="footer-link"
+            onClick={() => setLegalTab('impressum')}
+          >
+            Impressum
+          </button>
+          <span aria-hidden="true">·</span>
+          <button
+            type="button"
+            id="btn-open-datenschutz"
+            className="footer-link"
+            onClick={() => setLegalTab('datenschutz')}
+          >
+            Datenschutz
+          </button>
+        </div>
+      </footer>
+
       {/* Random Starting Player Reveal Modal */}
       {match.status === 'playing' && match.showStarterReveal && match.initialStarterName && (
         <RandomStartBanner
@@ -471,6 +498,15 @@ export function App() {
           onRematch={handleRematch}
           onNewSetup={handleResetToSetup}
           onUndo={handleUndo}
+        />
+      )}
+
+      {/* Impressum & Datenschutz Modal */}
+      {legalTab !== null && (
+        <LegalModal
+          activeTab={legalTab}
+          onTabChange={setLegalTab}
+          onClose={() => setLegalTab(null)}
         />
       )}
     </div>
